@@ -81,8 +81,8 @@ describe('POST /door/api/unlock wrong-code limits', () => {
     expect(userUnlockDoor.mock.calls[0][0]).toBe('u-ada')
   })
 
-  it('closes for everyone and alerts Discord once after 20 wrong codes', async () => {
-    for (let i = 0; i < 20; i++) await attempt('000000', `10.0.0.${i}`)
+  it('closes for everyone and alerts Discord once after 40 wrong codes', async () => {
+    for (let i = 0; i < 40; i++) await attempt('000000', `10.0.0.${i}`)
     expect(afterCallbacks).toHaveLength(1)
     await afterCallbacks[0]()
     expect(sendChannelMessage).toHaveBeenCalledTimes(1)

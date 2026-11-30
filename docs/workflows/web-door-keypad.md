@@ -93,7 +93,7 @@ Only wrong codes count.
 | Limit | Threshold | Effect |
 |-------|-----------|--------|
 | Per address | 5 wrong in 10 minutes | That address waits out the 10 minutes |
-| Everyone combined | 20 wrong in 10 minutes | Keypad closed to all for 30 minutes; post in Discord #notifications |
+| Everyone combined | 40 wrong in 10 minutes | Keypad closed to all for 30 minutes; post in Discord #notifications |
 
 While the keypad is closed, signed-in members can still use the unlock button
 in the portal.

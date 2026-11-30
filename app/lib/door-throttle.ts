@@ -13,7 +13,7 @@ import { storeGet, storeSet } from './door-store'
 
 export const WINDOW_MS = 10 * 60 * 1000
 export const IP_MAX_FAILURES = 5
-export const GLOBAL_MAX_FAILURES = 20
+export const GLOBAL_MAX_FAILURES = 40
 export const GLOBAL_LOCK_MS = 30 * 60 * 1000
 
 interface Counter {

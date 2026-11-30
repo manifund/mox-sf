@@ -64,7 +64,7 @@ What the guest pass page should show for a token.
 ### POST `/door/api/unlock`
 The web keypad at `/door`: type any current Verkada entry code to open the front door, as on the keypad at the door. See [web-door-keypad.md](./workflows/web-door-keypad.md).
 
-- **Auth:** None. The code is the credential; wrong codes are limited (5 per 10 minutes per address, and 20 per 10 minutes from everyone combined closes the keypad for 30 minutes and posts to Discord #notifications)
+- **Auth:** None. The code is the credential; wrong codes are limited (5 per 10 minutes per address, and 40 per 10 minutes from everyone combined closes the keypad for 30 minutes and posts to Discord #notifications)
 - **Body:** `{ "pin": "482913" }` (4 to 16 digits)
 - **Response:** `{ "success": true }` or `{ "success": false, "reason": "rejected" | "denied" | "locked" | "warming" | "invalid" | "error", "attemptsLeft"?, "retryAfterSec"? }`
 - **Details:** Finds the Verkada access user who owns the code, re-reads that user from Verkada to confirm the code and its start/end dates, then calls Verkada `POST /access/v1/door/user_unlock` for `MOX_FRONT_DOOR_ID` as that user. Verkada applies the user's own access rules and logs the unlock against them ("User Unlock API"). `denied` means the code is right but Verkada refused the unlock; `error` (502) means Verkada couldn't be reached or didn't answer in time; `warming` (503) means there is no code index yet, so the code wasn't judged and a rebuild has started in the background. `[door-unlock]` log lines record each attempt (never the code).
