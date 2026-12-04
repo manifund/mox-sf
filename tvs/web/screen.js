@@ -52,7 +52,7 @@
     const now = new Date();
     const events = currentEvents(now);
     const rows = [];
-    for (const floor of [1, 2, 3, 4]) {
+    for (const floor of [4, 3, 2, 1]) {
       const floorEvents = events.filter(item => item.floor === floor);
       const here = floor === currentFloor;
       const row = el('article', `floor${here ? ' here' : ''}${floorEvents.length ? '' : ' empty'}`);
