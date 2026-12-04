@@ -23,6 +23,7 @@ const redirects = {
   '/donate':
     'https://manifund.org/projects/mox-2026-fundraiser',
   '/hiring': 'https://moxsf.notion.site/interest',
+  '/jobs': 'https://moxsf.notion.site/interest',
 
   // Endpoints mostly for admin/staff
   '/eventz':
