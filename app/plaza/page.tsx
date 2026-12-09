@@ -3,10 +3,35 @@ import Link from 'next/link'
 import Masonry from '@/app/components/justified-grid'
 import { getFloor } from '@/app/lib/floors'
 
+const title = 'The Plaza | Mox'
+const description =
+  'The Plaza is the ground floor of Mox SF — reception, event spaces, lounge areas, and kitchen.'
+// Static copy of a Plaza photo for link previews: Airtable attachment URLs
+// expire after a few hours, so they can't be used for og:image.
+const shareImage = {
+  url: '/images/plaza.jpg',
+  width: 1200,
+  height: 800,
+  alt: 'The Plaza lounge at Mox SF',
+}
+
 export const metadata: Metadata = {
-  title: 'The Plaza | Mox',
-  description:
-    'The Plaza is the ground floor of Mox SF — reception, event spaces, lounge areas, and kitchen.',
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    url: 'https://moxsf.com/plaza',
+    siteName: 'Mox SF',
+    type: 'website',
+    images: [shareImage],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: [shareImage.url],
+  },
 }
 
 // Photos come from the "Floor 1" record in the Airtable Floors table (Images field),
