@@ -81,3 +81,9 @@ const STATIC_FLOORS: Floor[] = ['1', '2', '3', '4'].map((number) => ({
   images: [],
   svgPath: `/floorplans/Floor ${number}.svg`,
 }))
+
+/** A single floor by number ("1"–"4"), or undefined if it isn't found. */
+export async function getFloor(number: string): Promise<Floor | undefined> {
+  const floors = await getFloors()
+  return floors.find((floor) => floor.number === number)
+}

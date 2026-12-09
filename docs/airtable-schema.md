@@ -186,13 +186,13 @@ Physical room/desk management.
 
 ### Floors
 
-Per-floor metadata used by the `/floorplans` public page.
+Per-floor metadata used by the `/floorplans` public page. The "Floor 1" record also powers `/plaza` (its Description and Images).
 
 | Field | Type | Description | Used by App |
 |-------|------|-------------|-------------|
 | `Name` | singleLineText | Floor name, e.g. "Floor 1" | ✅ Floorplans page |
-| `Description` | multilineText | Short description of the floor's character/use | ✅ Floorplans page |
-| `Images` | multipleAttachments | Photos of the floor (shown alongside SVG floorplan) | ✅ Floorplans page |
+| `Description` | multilineText | Short description of the floor's character/use | ✅ Floorplans page, Plaza page (Floor 1) |
+| `Images` | multipleAttachments | Photos of the floor (shown alongside SVG floorplan) | ✅ Floorplans page, Plaza page (Floor 1) |
 
 The SVG floorplans themselves are stored as static files in `/public/floorplans/Floor N.svg`.
 
