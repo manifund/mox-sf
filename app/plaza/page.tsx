@@ -9,10 +9,10 @@ const description =
 // Static copy of a Plaza photo for link previews: Airtable attachment URLs
 // expire after a few hours, so they can't be used for og:image.
 const shareImage = {
-  url: '/images/plaza.jpg',
+  url: '/images/plaza-share.jpg',
   width: 1200,
   height: 800,
-  alt: 'The Plaza lounge at Mox SF',
+  alt: 'An event in the Plaza at Mox SF',
 }
 
 export const metadata: Metadata = {
