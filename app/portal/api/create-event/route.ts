@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createRecord, findRecords, Tables } from '@/app/lib/airtable'
 import { getSession } from '@/app/lib/session'
 import { sendChannelMessage, DISCORD_CHANNELS } from '@/app/lib/discord'
+import { getEventFloor } from '@/app/lib/event-floors'
 
 const VALID_TYPES = ['Public', 'Members', 'Private']
 const VALID_STATUSES = ['Idea', 'Confirmed']
@@ -17,6 +18,7 @@ interface CreateEventBody {
   imageUrl?: string
   notes?: string
   coHosts?: string[]
+  floor?: string
 }
 
 async function hasHostedConfirmedEvent(userId: string): Promise<boolean> {
@@ -73,6 +75,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const floor = body.floor ? getEventFloor(body.floor) : undefined
+    if (body.floor && !floor) {
+      return NextResponse.json({ error: 'Floor must be 1, 2, 3, or 4' }, { status: 400 })
+    }
+
     const userId = session.viewingAsUserId || session.userId
 
     // If user chose "Confirmed", verify they have past confirmed events
@@ -113,6 +120,11 @@ export async function POST(request: NextRequest) {
       fields['Notes'] = body.notes.trim()
     }
 
+    // Picking a floor assigns that floor's default event room; staff can change it later
+    if (floor) {
+      fields['Assigned Rooms'] = [floor.roomId]
+    }
+
     const record = await createRecord(Tables.Events, fields)
 
     // Notify staff on Discord
@@ -134,6 +146,7 @@ export async function POST(request: NextRequest) {
           : `**${body.name.trim()}**\n`) +
         `**When:** ${dateStr}\n` +
         `**Type:** ${body.type}\n` +
+        (floor ? `**Room:** ${floor.roomName}\n` : '') +
         `**By:** ${submitterName}\n` +
         `[review in airtable](<https://airtable.com/appkHZ2UvU6SouT5y/tblqzGMNypqO3jftS/viw2vtDPy1HxntPqS>)`
     )
