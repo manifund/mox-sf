@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createRecord, findRecords, Tables } from '@/app/lib/airtable'
 import { getSession } from '@/app/lib/session'
 import { sendChannelMessage, DISCORD_CHANNELS } from '@/app/lib/discord'
+import { getFloor } from '@/app/lib/floors'
+import {
+  eventFloorName,
+  isEventFloor,
+  isUnknownFieldError,
+  notesWithRequestedFloor,
+} from '@/app/lib/event-floors'
 
 const VALID_TYPES = ['Public', 'Members', 'Private']
 const VALID_STATUSES = ['Idea', 'Confirmed']
@@ -17,6 +24,7 @@ interface CreateEventBody {
   imageUrl?: string
   notes?: string
   coHosts?: string[]
+  floor?: string
 }
 
 async function hasHostedConfirmedEvent(userId: string): Promise<boolean> {
@@ -73,6 +81,11 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    if (body.floor && !isEventFloor(body.floor)) {
+      return NextResponse.json({ error: 'Floor must be 1, 2, 3, or 4' }, { status: 400 })
+    }
+    const floor = body.floor || undefined
+
     const userId = session.viewingAsUserId || session.userId
 
     // If user chose "Confirmed", verify they have past confirmed events
@@ -113,7 +126,30 @@ export async function POST(request: NextRequest) {
       fields['Notes'] = body.notes.trim()
     }
 
-    const record = await createRecord(Tables.Events, fields)
+    if (floor) {
+      const floorRecord = await getFloor(floor)
+      // getFloors falls back to static ids ("floor-3") when Airtable is down; only link real records
+      if (floorRecord?.id.startsWith('rec')) {
+        fields['Requested Floor'] = [floorRecord.id]
+      } else {
+        fields['Notes'] = notesWithRequestedFloor(fields['Notes'] as string | undefined, floor)
+      }
+    }
+
+    let record
+    try {
+      record = await createRecord(Tables.Events, fields)
+    } catch (error) {
+      // If the "Requested Floor" field hasn't been added to Airtable, keep the request in Notes
+      if (floor && fields['Requested Floor'] && isUnknownFieldError(error)) {
+        console.warn('Events "Requested Floor" field missing; saving floor in Notes instead')
+        delete fields['Requested Floor']
+        fields['Notes'] = notesWithRequestedFloor(fields['Notes'] as string | undefined, floor)
+        record = await createRecord(Tables.Events, fields)
+      } else {
+        throw error
+      }
+    }
 
     // Notify staff on Discord
     const submitterName = session.viewingAsName || session.name || session.email
@@ -134,6 +170,7 @@ export async function POST(request: NextRequest) {
           : `**${body.name.trim()}**\n`) +
         `**When:** ${dateStr}\n` +
         `**Type:** ${body.type}\n` +
+        (floor ? `**Floor:** ${eventFloorName(floor)} (requested)\n` : '') +
         `**By:** ${submitterName}\n` +
         `[review in airtable](<https://airtable.com/appkHZ2UvU6SouT5y/tblqzGMNypqO3jftS/viw2vtDPy1HxntPqS>)`
     )
