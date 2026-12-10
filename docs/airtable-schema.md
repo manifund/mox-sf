@@ -82,10 +82,9 @@ Manages events and activities.
 | `Hosted by` | multipleRecordLinks | Host people | ✅ Portal hosted events |
 | `Host org` | multipleRecordLinks | Host organization | |
 | `Host Name` | formula | Returns Host org if present, otherwise Hosted by | ✅ Calendar display |
-| `Assigned Rooms` | multipleRecordLinks | Booked rooms | |
+| `Assigned Rooms` | multipleRecordLinks | Booked rooms. `/portal/submit-event` sets this to a floor's default room when the organizer picks a floor (see `app/lib/event-floors.ts`) | ✅ Submit event |
 | `Name (from Assigned Rooms)` | lookup | Room names | ✅ Portal display |
 | `Floor Rollup (from Assigned Rooms)` | rollup | Floor(s) of the assigned rooms. This is how an event's actual floor is determined | |
-| `Requested Floor` | multipleRecordLinks | Floor the organizer asked for on `/portal/submit-event` (link to Floors). A preference only; staff still set `Assigned Rooms`. If this field is missing, the request is saved in `Notes` instead | ✅ Submit event |
 | `Notes` | multilineText | Additional notes | ✅ Calendar |
 | `Event Retro` | multilineText | Post-event retrospective | |
 | `Revenue` | currency | Event revenue | |

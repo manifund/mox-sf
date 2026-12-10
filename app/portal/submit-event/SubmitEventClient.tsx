@@ -468,12 +468,12 @@ export default function SubmitEventClient({ userId, userName }: SubmitEventClien
           </div>
 
           <div className="form-group">
-            <label htmlFor="floor">which floor would you like?</label>
+            <label htmlFor="floor">which floor?</label>
             <select id="floor" value={floor} onChange={(e) => setFloor(e.target.value)}>
               <option value="">no preference</option>
               {EVENT_FLOOR_OPTIONS.map((option) => (
                 <option key={option.number} value={option.number}>
-                  {option.label}: {option.hint}
+                  {option.label}
                 </option>
               ))}
             </select>
@@ -482,7 +482,7 @@ export default function SubmitEventClient({ userId, userName }: SubmitEventClien
               <a href="/floorplans" target="_blank" rel="noopener noreferrer">
                 floorplans
               </a>
-              . staff confirm the final room based on size and availability.
+              . we&apos;ll book that floor&apos;s main event space; staff may move you if it&apos;s taken.
             </p>
           </div>
 
