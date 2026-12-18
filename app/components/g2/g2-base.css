@@ -108,7 +108,7 @@ html:has(.g2){scroll-behavior:smooth}
 .g2 .counts span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-2)}
 
 /* Directory board */
-.g2 .board{max-width:560px;margin:32px auto 0;background:#111827;border:10px solid #E8983C;border-radius:4px;padding:20px 24px;color:#EEF0F3;font-family:var(--mono);font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;
+.g2 .board{max-width:560px;margin:32px auto 0;background:#111827;border:10px solid #2C3646;border-radius:4px;padding:20px 24px;color:#EEF0F3;font-family:var(--mono);font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;text-align:left;
   background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 22px)}
 .g2 .board h4{margin:0 0 12px;font-weight:500;text-align:center;letter-spacing:.3em}
 .g2 .board .row{display:flex;justify-content:space-between;gap:16px;line-height:22px}
