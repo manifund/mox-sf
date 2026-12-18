@@ -75,11 +75,13 @@ export function setupHero(root: HTMLElement): () => void {
   const hero = root.querySelector<HTMLElement>('.hero')
   if (!txt || !el || !hero) return () => {}
 
+  // Measured in page coordinates (as if scrolled to the top), so the drawing
+  // is sized correctly even when the page loads scrolled down, e.g. after a
+  // refresh on /#offices.
   const layout = () => {
-    if (scrollY < 5) hero.style.minHeight = innerHeight - hero.getBoundingClientRect().top + 'px'
-    let top = txt.getBoundingClientRect().bottom + 18
+    hero.style.minHeight = innerHeight - (hero.getBoundingClientRect().top + scrollY) + 'px'
+    const top = txt.getBoundingClientRect().bottom + scrollY + 18
     const room = innerHeight - top - 14
-    if (scrollY > 0) top = parseFloat(root.style.getPropertyValue('--bt')) || top
     const ph = innerWidth < 700
     const w = Math.min(innerWidth * (ph ? 0.56 : 0.96), 1100, (room * 690) / 600, ph ? 1e9 : (innerWidth - 40) / 2.45)
     const parentTop = (hero.parentNode as HTMLElement).getBoundingClientRect().top + scrollY
@@ -91,8 +93,12 @@ export function setupHero(root: HTMLElement): () => void {
     const p = Math.min(1, scrollY / (innerHeight * 0.8))
     el.classList.toggle('show', p > 0.6)
   }
+  // Phones change the height while scrolling (address bar); only re-measure
+  // then if at the top or the width actually changed.
+  let lastW = innerWidth
   const onResize = () => {
-    if (scrollY < 5) layout()
+    if (scrollY < 5 || innerWidth !== lastW) layout()
+    lastW = innerWidth
   }
   layout()
   onScroll()
