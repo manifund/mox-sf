@@ -132,13 +132,16 @@ export async function getRecords<T = Record<string, unknown>>(
 ): Promise<AirtableRecord<T>[]> {
   const records: AirtableRecord<T>[] = []
   let offset: string | undefined
+  let cached = !!options.revalidate
+  let restart = false
 
   do {
+    restart = false
     const url = buildListUrl(table, options, offset)
 
     const res = await fetch(url, {
       headers: getHeaders(table),
-      ...(options.revalidate
+      ...(cached
         ? { next: { revalidate: options.revalidate } }
         : { cache: 'no-store' as const }),
       signal: AbortSignal.timeout(5000),
@@ -146,6 +149,20 @@ export async function getRecords<T = Record<string, unknown>>(
 
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}))
+      // A cached first page can hand back a pagination offset that Airtable
+      // has since expired. Start the listing over, uncached, once.
+      if (
+        offset &&
+        cached &&
+        res.status === 422 &&
+        errorData?.error?.type === 'LIST_RECORDS_ITERATOR_NOT_AVAILABLE'
+      ) {
+        cached = false
+        offset = undefined
+        records.length = 0
+        restart = true
+        continue
+      }
       throw new Error(
         `Airtable API error: ${res.status} ${res.statusText} - ${JSON.stringify(errorData)}`
       )
@@ -167,7 +184,7 @@ export async function getRecords<T = Record<string, unknown>>(
     if (options.maxRecords && records.length >= options.maxRecords) {
       break
     }
-  } while (offset)
+  } while (offset || restart)
 
   return records
 }

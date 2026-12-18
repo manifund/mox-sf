@@ -16,7 +16,10 @@ export default function PortalNav() {
   const [doorCode, setDoorCode] = useState<string | null>(null)
 
   // Don't render on portal pages or full-screen special pages
+  // Pages in the G2 design have their own Login button in the top bar
+  const isG2Page = ['/', '/membership', '/offices', '/events-hosting', '/people'].includes(pathname ?? '')
   const isPortalPage =
+    isG2Page ||
     pathname?.startsWith('/portal') ||
     pathname?.startsWith('/lobby') ||
     pathname?.startsWith('/summerseason') ||

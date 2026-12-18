@@ -102,6 +102,53 @@ describe('airtable client', () => {
 
       await expect(getRecords(Tables.People)).rejects.toThrow('Airtable API error')
     })
+
+    describe('expired pagination offset from a cached first page', () => {
+      const expired = {
+        ok: false,
+        status: 422,
+        statusText: 'Unprocessable Entity',
+        json: () => Promise.resolve({ error: { type: 'LIST_RECORDS_ITERATOR_NOT_AVAILABLE' } }),
+      }
+      const page = (id: string, offset?: string) => ({
+        ok: true,
+        json: () => Promise.resolve({ records: [{ id, fields: {} }], ...(offset ? { offset } : {}) }),
+      })
+
+      it('restarts the listing uncached and returns every record once', async () => {
+        mockFetch
+          .mockResolvedValueOnce(page('rec1', 'stale_offset')) // cached page 1
+          .mockResolvedValueOnce(expired) // page 2 with the stale offset
+          .mockResolvedValueOnce(page('rec1', 'fresh_offset')) // fresh page 1
+          .mockResolvedValueOnce(page('rec2')) // fresh page 2
+
+        const result = await getRecords(Tables.People, { revalidate: 300 })
+
+        expect(result.map((r) => r.id)).toEqual(['rec1', 'rec2'])
+        expect(mockFetch).toHaveBeenCalledTimes(4)
+        expect(mockFetch.mock.calls[2][0]).not.toContain('offset=')
+        expect(mockFetch.mock.calls[2][1]).toMatchObject({ cache: 'no-store' })
+        expect(mockFetch.mock.calls[3][1]).toMatchObject({ cache: 'no-store' })
+      })
+
+      it('gives up if the fresh listing fails the same way', async () => {
+        mockFetch
+          .mockResolvedValueOnce(page('rec1', 'stale_offset'))
+          .mockResolvedValueOnce(expired)
+          .mockResolvedValueOnce(page('rec1', 'fresh_offset'))
+          .mockResolvedValueOnce(expired)
+
+        await expect(getRecords(Tables.People, { revalidate: 300 })).rejects.toThrow('Airtable API error: 422')
+        expect(mockFetch).toHaveBeenCalledTimes(4)
+      })
+
+      it('does not retry uncached listings', async () => {
+        mockFetch.mockResolvedValueOnce(page('rec1', 'stale_offset')).mockResolvedValueOnce(expired)
+
+        await expect(getRecords(Tables.People)).rejects.toThrow('Airtable API error: 422')
+        expect(mockFetch).toHaveBeenCalledTimes(2)
+      })
+    })
   })
 
   describe('getRecord', () => {

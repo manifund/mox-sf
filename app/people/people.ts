@@ -205,9 +205,9 @@ const PINNED_PROGRAMS = ['Pivotal Fellows', 'Surplus']
 // Finished programs we no longer surface in the directory. Their Airtable
 // rows and participant rosters are left untouched — members of a hidden
 // program simply fall through into the regular Members section.
-const HIDDEN_PROGRAMS = ['FLF Fellowship', 'Seldon Batch 2']
+export const HIDDEN_PROGRAMS = ['FLF Fellowship', 'Seldon Batch 2']
 
-// Build sections data from people, orgs, and programs for DirectoryClient
+// Build directory sections (staff, programs, offices, members) from people, orgs, and programs
 export function buildDirectoryData(
   people: Person[],
   orgsMap: Map<string, Org>,

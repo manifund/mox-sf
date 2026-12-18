@@ -1,58 +1,61 @@
-import { Metadata } from 'next'
-import Link from 'next/link'
-import {
-  getPeople,
-  getOrgs,
-  getPrograms,
-  getStaff,
-  filterPeople,
-  buildDirectoryData,
-} from './people'
-import DirectoryClient from './DirectoryClient'
-import './people.css'
+import type { Metadata } from 'next'
+import G2Shell from '../components/g2/G2Shell'
+import ThemeButton from '../components/g2/ThemeButton'
+import { MemberCount, PeopleDirectory } from '../components/g2/data'
 
 export const metadata: Metadata = {
   title: 'People | Mox',
 }
 
-export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ filter?: string }> }) {
-  let people: Awaited<ReturnType<typeof getPeople>> = []
-  let orgsMap: Awaited<ReturnType<typeof getOrgs>> = new Map()
-  let programsMap: Awaited<ReturnType<typeof getPrograms>> = new Map()
-  let staffEntries: Awaited<ReturnType<typeof getStaff>> = []
+export const revalidate = 300
 
-  try {
-    ;[people, orgsMap, programsMap] = await Promise.all([
-      getPeople(), getOrgs(), getPrograms(),
-    ])
-    staffEntries = await getStaff(people)
-  } catch (e) {
-    console.error('Failed to fetch people data:', e)
-  }
-
-  const params = await searchParams
-  const filteredPeople = filterPeople(people, params.filter)
-  const { sections, orgsLookup, programsLookup } = buildDirectoryData(
-    filteredPeople,
-    orgsMap,
-    programsMap,
-    staffEntries
-  )
-
+/** Member directory, live from Airtable. */
+export default async function Page() {
+  const themeButton = <ThemeButton />
+  const memberCount = <MemberCount />
+  const directory = <PeopleDirectory />
   return (
-    <div className="directory-wrapper">
-      <div className="directory">
-        <Link href="/" className="back-link">&larr; back to home</Link>
-        <DirectoryClient
-          sections={sections}
-          orgsLookup={orgsLookup}
-          programsLookup={programsLookup}
-          memberCount={filteredPeople.length}
-          filter={params.filter}
-        />
-        <hr />
-        <p className="muted"><Link href="/portal/login">edit your info</Link></p>
+    <G2Shell page="people" features={['peopleSearch']}>
+      <div className="col top">
+        <a className="l" href="/#offices">Offices</a>
+        <a className="l" href="/#space">The Space</a>
+        <a className="l" href="/#humans">Mox Humans</a>
+        {themeButton}
+        <a className="btn solid" href="/portal/login" style={{padding: "8px 14px"}}>Login</a>
       </div>
-    </div>
+      <main className="col mp">
+        <a className="mp-home" href="/" aria-label="Mox home">
+          <span className="logo" aria-hidden="true"></span>
+        </a>
+        <header className="mp-hero">
+          <span className="floor">Mox Humans</span>
+          <h1>People at Mox</h1>
+          <p className="lead" style={{textAlign: "center"}}>
+            <b>
+              {memberCount}
+            </b>
+            {" "}members working on AI safety, frontier technology, and other important problems.
+          </p>
+          <div className="dir-tools">
+            <label className="dir-search">
+              <span>Search</span>
+              <input id="dir-q" type="search" placeholder="Name, program, office, interest…" autoComplete="off" />
+            </label>
+            <span className="dir-n" id="dir-n" aria-live="polite"></span>
+          </div>
+        </header>
+        <div className="dir">
+          {directory}
+        </div>
+        <p className="dir-edit">
+          Is this you?{" "}
+          <a href="/portal/login">Edit your info →</a>
+        </p>
+      </main>
+      <footer className="col">
+        Mox · 1680 Mission Street, San Francisco · Questions?{" "}
+        <a href="mailto:jen@moxsf.com">jen@moxsf.com</a>
+      </footer>
+    </G2Shell>
   )
 }

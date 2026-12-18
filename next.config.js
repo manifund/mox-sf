@@ -19,7 +19,6 @@ const redirects = {
   '/expert': '/global-expert-fellowship',
   '/global-expert-fellowship': 'https://moxsf.notion.site/global-expert-fellowship?source=copy_link',
   '/onboard': 'https://airtable.com/appkHZ2UvU6SouT5y/pagS1zz7H3u2aoElF/form',
-  '/membership': 'https://moxsf.notion.site/memberships',
   '/donate':
     'https://manifund.org/projects/mox-2026-fundraiser',
   '/hiring': 'https://moxsf.notion.site/interest',

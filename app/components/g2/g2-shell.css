@@ -1,0 +1,22 @@
+/* The G2 styles were written against browser defaults. The app's Tailwind
+   reset clears those (paragraph spacing, list bullets, link underlines,
+   button and form styles), so restore them inside the G2 wrapper only.
+   :where() keeps these at zero specificity so every G2 rule still wins. */
+:where(.g2) :where(p, ul, ol, menu, h1, h2, h3, h4, h5, h6, figure, blockquote, dl, dd, hr, fieldset, legend,
+  table, td, th, a, button, input, textarea, select, details, summary, pre, code) {
+  all: revert;
+}
+/* Only display for these: `all` would also reset SVG presentation attributes
+   such as fill="none". */
+:where(.g2) :where(svg, canvas, iframe, video) {
+  display: revert;
+  vertical-align: revert;
+}
+.g2 {
+  min-height: 100vh;
+}
+/* The root layout sets Lora on <body>; on G2 pages nothing outside the
+   wrapper (e.g. Next's route announcer) should pull that font in. */
+body:has(.g2) {
+  font-family: monospace;
+}

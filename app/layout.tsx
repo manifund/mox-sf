@@ -11,35 +11,44 @@ import { Analytics } from '@vercel/analytics/react'
 import PortalNav from './components/PortalNav'
 import DataErrorBanner from './components/DataErrorBanner'
 
+// preload: false on these fonts: the G2-design pages (home, membership, gef,
+// offices, events-hosting, people) use only monospace, so these load only on
+// pages that actually use them.
 const playfair = Playfair_Display({
   subsets: ['latin'],
+  preload: false,
   variable: '--font-playfair',
 })
 
 const lora = Lora({
   subsets: ['latin'],
+  preload: false,
   variable: '--font-lora',
 })
 
 const merriweather = Merriweather({
   subsets: ['latin'],
+  preload: false,
   variable: '--font-merriweather',
   weight: ['300', '400', '700'],
 })
 
 const firaSans = Fira_Sans({
   subsets: ['latin'],
+  preload: false,
   variable: '--font-sans',
   weight: ['300', '400', '500', '600', '700'],
 })
 
 const geistMono = Geist_Mono({
   subsets: ['latin'],
+  preload: false,
   variable: '--font-geist-mono',
 })
 
 const handwriting = Kalam({
   subsets: ['latin'],
+  preload: false,
   variable: '--font-handwriting',
   weight: ['400', '700'],
 })
@@ -84,7 +93,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${playfair.variable} ${lora.variable} ${merriweather.variable} ${firaSans.variable} ${geistMono.variable} ${handwriting.variable} font-lora`}
       >
