@@ -103,6 +103,18 @@ commenters — minus the poster.
   "In review" tasks that got a ✅ reaction. `app/api/cron/tasks-digest`
   (daily 16:00 UTC) — organizer summary. Both guarded by `CRON_SECRET`.
 
+> **Paused 2026-12-18:** both crons were removed from `vercel.json`. The
+> board's Airtable workspace hit its monthly API call cap (~11-11; every call
+> returned 429 `PUBLIC_API_BILLING_LIMIT_EXCEEDED`), and the board had no
+> activity since 2026-08-31. The code is unchanged. To turn them back on, add
+> these entries to `crons` in `vercel.json` (and fix the API cap first, e.g.
+> move the base to the paid workspace or run the sweep less often):
+>
+> ```json
+> { "path": "/api/cron/tasks-sweep", "schedule": "*/15 * * * *" },
+> { "path": "/api/cron/tasks-digest", "schedule": "0 16 * * *" }
+> ```
+
 ## Routing
 
 `tasks.moxsf.com` is served by a host rewrite in `next.config.js` (only the
