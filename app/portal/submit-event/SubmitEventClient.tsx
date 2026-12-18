@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { EVENT_FLOOR_OPTIONS } from '@/app/lib/event-floors'
 
 interface DirectoryMember {
   id: string
@@ -55,6 +56,7 @@ export default function SubmitEventClient({ userId, userName }: SubmitEventClien
   const [type, setType] = useState('')
   const [status, setStatus] = useState('Idea')
   const [notes, setNotes] = useState('')
+  const [floor, setFloor] = useState('')
 
   // Co-hosts state
   const [coHosts, setCoHosts] = useState<DirectoryMember[]>([])
@@ -175,6 +177,7 @@ export default function SubmitEventClient({ userId, userName }: SubmitEventClien
         url: eventUrl.trim() || undefined,
         imageUrl: imageUrl || undefined,
         notes: notes || undefined,
+        floor: floor || undefined,
       }
 
       if (endDate) {
@@ -465,13 +468,32 @@ export default function SubmitEventClient({ userId, userName }: SubmitEventClien
           </div>
 
           <div className="form-group">
+            <label htmlFor="floor">which floor?</label>
+            <select id="floor" value={floor} onChange={(e) => setFloor(e.target.value)}>
+              <option value="">no preference</option>
+              {EVENT_FLOOR_OPTIONS.map((option) => (
+                <option key={option.number} value={option.number}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <p className="muted" style={{ marginTop: '5px' }}>
+              optional. see the{' '}
+              <a href="/floorplans" target="_blank" rel="noopener noreferrer">
+                floorplans
+              </a>
+              . we&apos;ll book that floor&apos;s main event space; staff may move you if it&apos;s taken.
+            </p>
+          </div>
+
+          <div className="form-group">
             <label htmlFor="notes">notes for Mox staff:</label>
             <textarea
               id="notes"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              placeholder="how many people do you expect? any room preferences or AV needs? anything else we should know?"
+              placeholder="how many people do you expect? any specific room or AV needs? anything else we should know?"
             />
           </div>
 
