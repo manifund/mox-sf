@@ -315,7 +315,12 @@ export async function OfficeBoard() {
   const list = await settle('offices', joinedOffices())
   if (!list?.length) return null
   const roomNum = (o: OfficeOrg) => Math.min(...o.rooms.map((x) => parseInt(x.match(/\d+/)?.[0] ?? '9999', 10)))
-  const sorted = [...list].sort((a, b) => roomNum(a) - roomNum(b) || a.name.localeCompare(b.name))
+  // Top floor first, like a lobby directory; rooms ascend within a floor and
+  // orgs with no room number go last.
+  const floorOf = (o: OfficeOrg) => (roomNum(o) === 9999 ? -1 : Math.floor(roomNum(o) / 100))
+  const sorted = [...list].sort(
+    (a, b) => floorOf(b) - floorOf(a) || roomNum(a) - roomNum(b) || a.name.localeCompare(b.name)
+  )
   const rows: React.ReactNode[] = []
   let floor = ''
   for (const o of sorted) {

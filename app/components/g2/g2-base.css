@@ -321,7 +321,7 @@ html:has(.g2),.g2{overflow-x:clip}
 .g2 .eb .row{align-items:center}
 /* the LED panel: a canvas of dots over the rows; the HTML rows stay underneath for screen readers and as the no-script fallback */
 .g2 .eb canvas.led{position:absolute;left:0;top:0;pointer-events:none;filter:drop-shadow(0 0 3px rgba(255,138,43,.62))}
-.g2 .eb.on-led .row{color:transparent;text-shadow:none}
+html[data-led] .g2 .eb .row{color:transparent;text-shadow:none}
 @media (max-width:480px){.g2 .eb .scr{padding:16px 14px}.g2 .eb .row{font-size:15px;line-height:2.1}.g2 .eb .hd,.g2 .eb .row{gap:9px}.g2 .eb .hd{font-size:11px}}
 @media (prefers-reduced-motion:reduce){.g2 .eb .nm{white-space:normal;line-height:1.35;padding:.45em 0}}
 

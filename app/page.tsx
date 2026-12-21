@@ -148,6 +148,7 @@ export default async function Page() {
                 </div>
                 <div className="rows">
                   {events}
+                  <canvas className="led" aria-hidden="true" />
                 </div>
               </div>
             </article>
@@ -342,10 +343,10 @@ export default async function Page() {
             <path d="M5 0 10 8H0z"></path>
           </svg>
         </button>
-        <a href="#offices" data-f="1">1</a>
-        <a href="#space" data-f="2">2</a>
-        <a href="#humans" data-f="3">3</a>
         <a href="#partners" data-f="4">4</a>
+        <a href="#humans" data-f="3">3</a>
+        <a href="#space" data-f="2">2</a>
+        <a href="#offices" data-f="1">1</a>
         <button className="arr" id="adn" type="button" aria-label="Down one floor">
           <svg viewBox="0 0 10 8" aria-hidden="true">
             <path d="M5 8 0 0h10z"></path>

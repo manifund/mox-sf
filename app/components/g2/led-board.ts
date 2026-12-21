@@ -8,9 +8,13 @@ export function setupLedBoard(root: ParentNode): () => void {
 
   var board=root.querySelector('.eb');if(!board)return function(){};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return function(){};
-  var cv=document.createElement('canvas');if(!cv.getContext)return function(){};var ctx=cv.getContext('2d');
-  var rowsEl=board.querySelector('.rows'),rows=[].slice.call(rowsEl.querySelectorAll('.row'));
-  cv.className='led';cv.setAttribute('aria-hidden','true');rowsEl.appendChild(cv);board.classList.add('on-led');
+  // The canvas is part of the page markup (not inserted here) so React's
+  // hydration never meets a node it didn't render. The "LED on" flag lives on
+  // <html>, which is outside the hydrated tree.
+  var rowsEl=board.querySelector('.rows'),cv=rowsEl&&rowsEl.querySelector('canvas.led');
+  if(!cv||!cv.getContext)return function(){};var ctx=cv.getContext('2d');
+  var rows=[].slice.call(rowsEl.querySelectorAll('.row'));
+  document.documentElement.setAttribute('data-led','');
   var G={"A":[126,17,17,17,126],"B":[127,73,73,73,54],"C":[62,65,65,65,34],"D":[127,65,65,34,28],"E":[127,73,73,73,65],"F":[127,9,9,9,1],"G":[62,65,73,73,122],"H":[127,8,8,8,127],"I":[0,65,127,65,0],"J":[32,64,65,63,1],"K":[127,8,20,34,65],"L":[127,64,64,64,64],"M":[127,2,12,2,127],"N":[127,4,8,16,127],"O":[62,65,65,65,62],"P":[127,9,9,9,6],"Q":[62,65,81,33,94],"R":[127,9,25,41,70],"S":[70,73,73,73,49],"T":[1,1,127,1,1],"U":[63,64,64,64,63],"V":[31,32,64,32,31],"W":[63,64,56,64,63],"X":[99,20,8,20,99],"Y":[7,8,112,8,7],"Z":[97,81,73,69,67],"0":[62,81,73,69,62],"1":[0,66,127,64,0],"2":[66,97,81,73,70],"3":[33,65,69,75,49],"4":[24,20,18,127,16],"5":[39,69,69,69,57],"6":[60,74,73,73,48],"7":[1,113,9,5,3],"8":[54,73,73,73,54],"9":[6,73,73,41,30],"-":[8,8,8,8,8],"+":[8,8,62,8,8],"!":[95],".":[96,96],":":[54,54],",":[80,48],"'":[5,3],"&":[54,73,85,34,80],"/":[32,16,8,4,2]," ":[0,0,0]},ON='#FF8A2B',GAP=9;
   function cols(s){s=s.toUpperCase();var o=[];for(var i=0;i<s.length;i++){var g=G[s[i]]||G[' '];if(i)o.push(0);for(var c=0;c<g.length;c++)o.push(g[c])}return o}
   function hs(x,y){var n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
@@ -61,6 +65,6 @@ export function setupLedBoard(root: ParentNode): () => void {
   layout();io.observe(board);
   var rt;function onResize(){clearTimeout(rt);rt=setTimeout(layout,120)}addEventListener('resize',onResize);
   var alive=true;if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(alive)layout()});
-  return function(){alive=false;running=false;io.disconnect();clearTimeout(rt);removeEventListener('resize',onResize);cv.remove();board.classList.remove('on-led')};
+  return function(){alive=false;running=false;io.disconnect();clearTimeout(rt);removeEventListener('resize',onResize);ctx.clearRect(0,0,cv.width,cv.height);document.documentElement.removeAttribute('data-led')};
 
 }
