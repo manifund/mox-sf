@@ -2,8 +2,8 @@ import { escapeAirtableString, isValidEmail } from '@/app/lib/airtable-helpers'
 import { createRecord, findRecord, Tables } from '@/app/lib/airtable'
 import { sendEmail } from '@/app/lib/email'
 
-// Both people responsible for GEF admissions receive every website interest.
-const RECIPIENTS = ['carolina@moxsf.com', 'robin@moxsf.com']
+// Who receives every GEF interest submitted on the website.
+const RECIPIENTS = ['robin@moxsf.com']
 
 // Fields collected by the GEF interest form, in display order.
 const FIELDS: { key: string; label: string }[] = [
