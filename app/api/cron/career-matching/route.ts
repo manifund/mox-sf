@@ -14,7 +14,7 @@ import { getOrgs } from '@/app/people/people'
 
 export const maxDuration = 300
 
-const RECIPIENT = 'carolina@moxsf.com'
+const RECIPIENT = 'robin@moxsf.com'
 
 const MATCH_SCHEMA = {
   type: 'object',

@@ -11,7 +11,7 @@ event picks.
   in the directory, on public pages, or to other members — no badges. Staff
   see them at `/portal/admin/careers` and make intros by hand.
 - **Job-match suggestions go to staff, not to members.** The
-  `career-matching` cron emails carolina@moxsf.com; nothing career-related is
+  `career-matching` cron emails robin@moxsf.com; nothing career-related is
   ever emailed to the member.
 - **The roles board is public** (`/jobs`) — job postings are public
   information. Roles linked to stealth orgs are excluded.

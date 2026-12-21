@@ -38,7 +38,7 @@ Notes:
 
 ### 2. Weekly digest — `/api/cron/gef-weekly-digest` (Mondays, 16:00 UTC)
 
-Emails carolina@moxsf.com a table of last week's attendance (Mon–Sun) per
+Emails robin@moxsf.com a table of last week's attendance (Mon–Sun) per
 fellow, flagging fellows not seen in 7+ days (`GEF_ABSENCE_FLAG_DAYS` in
 `app/lib/gef.ts`). `?to=<x>@moxsf.com` overrides the recipient for testing.
 Skips sending when no fellows exist.

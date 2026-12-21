@@ -4,13 +4,13 @@ import { addDays, mondayOf } from '@/app/lib/checkins'
 import { GEF_ABSENCE_FLAG_DAYS, getGefAttendanceReport } from '@/app/lib/gef'
 
 /**
- * Monday-morning cron: email Carolina a summary of GEF fellow attendance for
+ * Monday-morning cron: email Robin a summary of GEF fellow attendance for
  * the week that just ended, flagging fellows who haven't been seen recently.
  *
  * Query params: ?to=someone@moxsf.com overrides the recipient (for testing).
  */
 
-const RECIPIENT = 'carolina@moxsf.com'
+const RECIPIENT = 'robin@moxsf.com'
 
 function escapeHtml(value: string): string {
   return value

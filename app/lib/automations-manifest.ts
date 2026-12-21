@@ -48,7 +48,7 @@ export const AUTOMATIONS: AutomationManifestEntry[] =
     "type": "cron",
     "cronSchedule": "0 16 * * 1",
     "httpMethod": "GET",
-    "summary": "Emails Carolina a Monday-morning summary of GEF fellow attendance for the past week, flagging fellows not seen in 7+ days."
+    "summary": "Emails Robin a Monday-morning summary of GEF fellow attendance for the past week, flagging fellows not seen in 7+ days."
   },
   {
     "id": "cron/refresh-door-codes",
