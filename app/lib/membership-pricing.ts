@@ -26,16 +26,18 @@ export interface MembershipTier {
 export const TRIAL_DAYS = 7
 export const QUARTER_MONTHS = 3
 
-// End-of-2026 promo: Core sign-ups are free until midnight Pacific going into
-// Jan 1, 2027 (08:00 UTC), however late in the year they join. Other tiers,
-// and Core sign-ups once the date has passed, get the usual TRIAL_DAYS.
-export const CORE_PROMO_TRIAL_END = Date.UTC(2027, 0, 1, 8) / 1000
+// Free-Core promo: Core sign-ups are free until midnight Pacific going into
+// Feb 1, 2027 (08:00 UTC), however late they join. It first ran through the end
+// of 2026 (hence the "free through 2026" names around the code) and was
+// extended by a month in Dec 2026. Other tiers, and Core sign-ups once the date
+// has passed, get the usual TRIAL_DAYS.
+export const CORE_PROMO_TRIAL_END = Date.UTC(2027, 1, 1, 8) / 1000
 // Stripe Checkout refuses a trial_end less than 48 hours away; keep an hour
 // of slack so a session created near the cutoff isn't rejected.
 const MIN_CHECKOUT_TRIAL_MS = 49 * 60 * 60 * 1000
 
 /**
- * Whether Core sign-ups currently get the free-through-Dec-31 trial. Site copy
+ * Whether Core sign-ups currently get the free-through-Jan-31 trial. Site copy
  * uses this too, so the wording flips back to the usual trial at the same
  * moment checkout does.
  */
@@ -62,7 +64,7 @@ const FRIEND_PRODUCT_ID = 'prod_Rq9VzfM9QoJwPD'
  * Extra Stripe update params for resuming a paused subscription from the
  * portal. During the free-through-2026 promo a resumed Core or Friend
  * subscription goes onto the same free trial as everyone else, so coming back
- * never charges anyone before Jan 1, 2027. Without this, clearing the pause
+ * never charges anyone before Feb 1, 2027. Without this, clearing the pause
  * leaves the old billing date in place and Stripe charges full price on it.
  * Other products, and resumes after the promo, get nothing extra.
  */

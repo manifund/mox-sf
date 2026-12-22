@@ -51,7 +51,7 @@ export default function VerkadaPin({
   }
 
   const accessDesc = freeThru2026
-    ? 'welcome back! you have free access through dec 31, 2026.'
+    ? 'welcome back! you have free access through jan 31, 2027.'
     : accessDescription(tier)
 
   useEffect(() => {

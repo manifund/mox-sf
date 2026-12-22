@@ -236,7 +236,7 @@ export default function MembershipPricingTable({
 
         <p className="mt-6 text-sm text-gray-500">
           {corePromoTrialActive()
-            ? `Core is free through December 31, 2026, with billing from January 1; Resident starts with a ${TRIAL_DAYS}-day free trial.`
+            ? `Core is free through January 31, 2027, with billing from February 1; Resident starts with a ${TRIAL_DAYS}-day free trial.`
             : `Every membership starts with a ${TRIAL_DAYS}-day free trial.`}{' '}
           Quarterly
           plans are billed every {QUARTER_MONTHS} months; month-to-month plans

@@ -141,8 +141,8 @@ describe('personal door-code provisioning', () => {
       expect(fetch).toHaveBeenCalledTimes(2)
     })
 
-    it('stops on Jan 1, 2027', async () => {
-      vi.setSystemTime(new Date('2027-01-01T08:00:00Z'))
+    it('stops on Feb 1, 2027', async () => {
+      vi.setSystemTime(new Date('2027-02-01T08:00:00Z'))
       const fetch = vi.fn()
       vi.stubGlobal('fetch', fetch)
 

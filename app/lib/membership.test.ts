@@ -73,8 +73,8 @@ describe('canIssueGuestDayPass', () => {
 
 describe('free-through-2026 door access for lapsed members', () => {
   const duringPromo = Date.UTC(2026, 11, 15)
-  const lastMinute = Date.UTC(2027, 0, 1, 7, 59) // 11:59pm Pacific, Dec 31
-  const afterPromo = Date.UTC(2027, 0, 1, 8) // midnight Pacific, Jan 1
+  const lastMinute = Date.UTC(2027, 1, 1, 7, 59) // 11:59pm Pacific, Jan 31
+  const afterPromo = Date.UTC(2027, 1, 1, 8) // midnight Pacific, Feb 1
   const tags = ['form', FREE_THRU_2026_LAPSED_TAG]
 
   it('gives tagged lapsed members the door without making them active members', () => {
@@ -92,7 +92,7 @@ describe('free-through-2026 door access for lapsed members', () => {
     }
   })
 
-  it('ends at midnight Pacific going into Jan 1, 2027', () => {
+  it('ends at midnight Pacific going into Feb 1, 2027', () => {
     expect(hasFreeThru2026Access(tags, lastMinute)).toBe(true)
     expect(hasFreeThru2026Access(tags, afterPromo)).toBe(false)
     expect(canUseDoor({ status: 'Paused', tier: 'Core', tags }, afterPromo)).toBe(false)

@@ -56,7 +56,7 @@ export function canIssueGuestDayPass({ status, tier }: MembershipFields): boolea
 // moment the Core free trial ends. Staff put them in the "Free through 2026"
 // Verkada group and tagged them in Airtable, but their Status stays Paused or
 // Cancelled (the Stripe sync would undo a hand edit to Joined). The tag alone
-// gets them their door code in the portal, and stops by itself on Jan 1.
+// gets them their door code in the portal, and stops by itself on Feb 1.
 export const FREE_THRU_2026_LAPSED_TAG = 'Free Thru 2026: lapsed'
 
 export function hasFreeThru2026Access(

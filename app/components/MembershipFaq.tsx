@@ -30,8 +30,8 @@ export function MembershipFaq({ afterFirst }: { afterFirst?: ReactNode }) {
           <br /> <br />
           {corePromoTrialActive() ? (
             <>
-              Core membership is free through December 31, 2026: join now and
-              billing starts January 1. Resident memberships come with a 1-week
+              Core membership is free through January 31, 2027: join now and
+              billing starts February 1. Resident memberships come with a 1-week
               free trial. You can also update or cancel your membership at any
               time.
             </>

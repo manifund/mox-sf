@@ -270,7 +270,7 @@ async function getMemberAndToken(userId: string) {
   const token = await getVerkadaToken()
   if (!token) return null
   // Lapsed members on the free-through-2026 offer get in through their own
-  // Verkada group, which staff empty on Jan 1. They must never be created in
+  // Verkada group, which staff empty after Feb 1. They must never be created in
   // Verkada or added to MoxSF from here: that would make their access permanent.
   const promoOnly = !isActiveMember({ status: fields.Status, tier: fields.Tier })
   return { record, fields, token, promoOnly }

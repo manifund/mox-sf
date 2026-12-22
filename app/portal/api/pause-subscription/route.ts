@@ -78,10 +78,10 @@ The Mox Team`,
 async function notifyUserResume(
   userEmail: string,
   userName: string,
-  freeUntilJan1: boolean
+  freeUntilFeb1: boolean
 ) {
-  const billingLine = freeUntilJan1
-    ? "You won't be charged until January 1, 2027: membership is free through the end of 2026."
+  const billingLine = freeUntilFeb1
+    ? "You won't be charged until February 1, 2027: membership is free through January 31."
     : 'Your next billing cycle will begin according to your subscription schedule.'
 
   await sendEmail({
@@ -311,7 +311,7 @@ export async function DELETE() {
     }
 
     // Resume the subscription. During the free-through-2026 promo a resumed
-    // Core or Friend subscription also goes on the free trial to Jan 1, so
+    // Core or Friend subscription also goes on the free trial to Feb 1, so
     // un-pausing never charges anyone before then.
     const product = subscription.items.data[0]?.price.product
     const promoTrial = promoResumeTrial(
