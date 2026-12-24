@@ -4,6 +4,7 @@ import { sendChannelMessage, DISCORD_CHANNELS } from '@/app/lib/discord'
 import { stripe } from '@/app/lib/stripe'
 import { sendEmail } from '@/app/lib/email'
 import { promoResumeTrial } from '@/app/lib/membership-pricing'
+import { findLiveSubscription } from '@/app/lib/membership-plan'
 
 interface PersonFields {
   Email?: string
@@ -206,21 +207,17 @@ export async function POST(request: Request) {
       )
     }
 
-    // Get the user's active subscription
-    const subscriptions = await stripe.subscriptions.list({
-      customer: userInfo.customerId,
-      status: 'active',
-      limit: 1,
-    })
+    // Get the user's live subscription. Members on the free-through-2026
+    // promo are 'trialing', not 'active', so this must accept both (same
+    // lookup the portal uses to show the plan).
+    const subscription = await findLiveSubscription(userInfo.customerId)
 
-    if (subscriptions.data.length === 0) {
+    if (!subscription) {
       return Response.json(
         { error: 'No active subscription found' },
         { status: 404 }
       )
     }
-
-    const subscription = subscriptions.data[0]
 
     // Calculate pause end date from resumeDate if provided
     let pauseEndTimestamp: number | undefined = undefined
@@ -290,17 +287,14 @@ export async function DELETE() {
       )
     }
 
-    // Get the user's paused subscription
-    const subscriptions = await stripe.subscriptions.list({
-      customer: userInfo.customerId,
-      limit: 1,
-    })
+    // Get the user's live subscription (pausing keeps the status as
+    // 'active' or 'trialing'). Taking the newest subscription of any status
+    // could pick a canceled one.
+    const subscription = await findLiveSubscription(userInfo.customerId)
 
-    if (subscriptions.data.length === 0) {
+    if (!subscription) {
       return Response.json({ error: 'No subscription found' }, { status: 404 })
     }
-
-    const subscription = subscriptions.data[0]
 
     // Check if subscription is paused
     if (!subscription.pause_collection) {
