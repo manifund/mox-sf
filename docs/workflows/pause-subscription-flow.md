@@ -34,8 +34,8 @@ flowchart TD
         S --> T
         T --> U{User has<br/>Stripe Customer ID?}
         U -->|No| V[404 Not Found]
-        U -->|Yes| W[Get active subscription<br/>from Stripe]
-        W --> X{Active subscription<br/>exists?}
+        U -->|Yes| W[Get live subscription<br/>active, trialing or past due]
+        W --> X{Live subscription<br/>exists?}
         X -->|No| Y[404 Not Found]
         X -->|Yes| Z[Update Stripe subscription<br/>pause_collection: void]
     end
