@@ -117,6 +117,14 @@ describe('subscription changes sync to Airtable', () => {
     expect((await POST(request())).status).toBe(200)
     expect(m.update).toHaveBeenCalledWith('People', 'recMember', { Status: 'Paused' })
   })
+  it('leaves a Staff or Volunteer person alone when their own subscription pauses', async () => {
+    for (const Tier of ['Staff', 'Volunteer']) {
+      member({ Tier, Status: 'Joined' })
+      m.sub.mockResolvedValue(stripeSub({ pause_collection: { behavior: 'void' } }))
+      expect((await POST(request())).status).toBe(200)
+    }
+    expect(m.update).not.toHaveBeenCalled()
+  })
   it('writes nothing when Airtable already matches (e.g. a renewal)', async () => {
     member({ Tier: 'Core', Status: 'Joined' })
     expect((await POST(request())).status).toBe(200)
@@ -186,6 +194,14 @@ describe('payment failures and cancellations sync to Airtable', () => {
     expect((await POST(request())).status).toBe(200)
     expect(m.subs).toHaveBeenCalledWith({ customer: 'cus_1', limit: 20 })
     expect(m.update).toHaveBeenCalledWith('People', 'recMember', { Status: 'Cancelled' })
+  })
+  it('leaves a Staff or Volunteer person alone when their own subscription ends', async () => {
+    for (const Tier of ['Staff', 'Volunteer']) {
+      deleted()
+      member({ Tier, Status: 'Joined' })
+      expect((await POST(request())).status).toBe(200)
+    }
+    expect(m.update).not.toHaveBeenCalled()
   })
   it('keeps a member whose cancelled subscription was replaced by another', async () => {
     deleted()
