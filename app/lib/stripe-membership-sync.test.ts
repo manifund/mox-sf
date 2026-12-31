@@ -55,6 +55,22 @@ describe('decideMembershipSync', () => {
     }
   })
 
+  it('never writes Status for Staff or Volunteer, even when their subscription pauses', () => {
+    for (const tier of ['Staff', 'Volunteer']) {
+      expect(decideMembershipSync({ tier, status: 'Joined' }, sub({ paused: true }))).toEqual({
+        fields: {}, changes: [], skipped: `Tier is ${tier}; Status is set by staff`,
+      })
+      expect(decideMembershipSync({ tier, status: 'Joined' }, sub({ status: 'unpaid' })).fields).toEqual({})
+      expect(decideMembershipSync({ tier, status: 'Paused' }, sub()).fields).toEqual({})
+    }
+  })
+
+  it('still pauses a Joined Core member (unchanged)', () => {
+    expect(decideMembershipSync({ tier: 'Core', status: 'Joined' }, sub({ paused: true })).changes).toEqual([
+      'Status Joined → Paused',
+    ])
+  })
+
   it('never moves a Status that is not a current member', () => {
     for (const status of ['Cancelled', 'Invited', 'Guest Program', 'Applied', null]) {
       expect(decideMembershipSync({ tier: 'Core', status }, sub({ status: 'unpaid' })).fields).toEqual({})
@@ -107,6 +123,13 @@ describe('decideCancellation', () => {
   })
   it('does nothing when they still hold another membership subscription', () => {
     expect(decideCancellation({ tier: 'Core', status: 'Joined' }, true).fields).toEqual({})
+  })
+  it('never cancels Staff or Volunteer people', () => {
+    for (const tier of ['Staff', 'Volunteer']) {
+      expect(decideCancellation({ tier, status: 'Joined' }, false)).toMatchObject({
+        fields: {}, changes: [], skipped: `Tier is ${tier}; Status is set by staff`,
+      })
+    }
   })
   it('does not touch people who are not current members', () => {
     for (const status of ['Cancelled', 'Invited', 'Guest Program', 'Event Host', null]) {

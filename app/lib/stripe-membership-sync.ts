@@ -8,8 +8,13 @@
 //
 // Only people who are already members move: Status is changed solely between
 // those four values. Getting to Joined in the first place (signup, rejoining
-// after a cancellation) is onboarding, which this does not do. Anything else
-// about a person (staff, courtesy, invited, guest program…) is left alone.
+// after a cancellation) is onboarding, which this does not do.
+//
+// Tier is only ever written for Friend / Core / Resident people (or a blank
+// Tier). Staff and Volunteer people are left alone entirely: staff set their
+// Status by hand and Stripe is never asked, even if they hold a personal
+// subscription (door access follows their Status). Other tiers (Courtesy,
+// Program, Private Office…) keep their Tier but still have Status synced.
 
 import { tierFromStripeProductId } from './membership-pricing'
 import { FRIEND_PRODUCT_ID } from './membership-price-migration'
@@ -18,6 +23,18 @@ import { FRIEND_PRODUCT_ID } from './membership-price-migration'
  *  tier (Staff, Courtesy, Private Office, Program…) keeps it even if they also
  *  hold a subscription. */
 const STRIPE_MANAGED_TIERS = ['Friend', 'Core', 'Resident']
+
+/** Tiers whose Status is set by staff, never from Stripe. Nothing is written
+ *  for these people, whatever their subscription does.
+ *
+ *  Their door access follows that Status: the Airtable automation "Door
+ *  check A" removes Staff and Volunteer people who are Paused or Cancelled.
+ *  https://airtable.com/appkHZ2UvU6SouT5y/wflgG9KzWIfIAHh8X */
+const STATUS_NOT_FROM_STRIPE_TIERS = ['Staff', 'Volunteer']
+
+function statusIsStaffSet(person: PersonSnapshot): boolean {
+  return !!person.tier && STATUS_NOT_FROM_STRIPE_TIERS.includes(person.tier)
+}
 
 /** Subscription statuses that say something about a current member.
  *  `past_due` is Stripe still retrying a failed charge; `unpaid` is Stripe
@@ -64,6 +81,9 @@ export function decideMembershipSync(
   person: PersonSnapshot,
   subscription: SubscriptionSnapshot
 ): MembershipSyncDecision {
+  if (statusIsStaffSet(person)) {
+    return { fields: {}, changes: [], skipped: `Tier is ${person.tier}; Status is set by staff` }
+  }
   const productTier = tierNameForProduct(subscription.productId)
   if (!productTier) {
     return { fields: {}, changes: [], skipped: 'not a membership product' }
@@ -127,6 +147,9 @@ export function decideCancellation(
   person: PersonSnapshot,
   stillHoldsAnotherMembership: boolean
 ): MembershipSyncDecision {
+  if (statusIsStaffSet(person)) {
+    return { fields: {}, changes: [], skipped: `Tier is ${person.tier}; Status is set by staff` }
+  }
   if (stillHoldsAnotherMembership) {
     return { fields: {}, changes: [], skipped: 'another membership subscription is still live' }
   }
