@@ -37,14 +37,6 @@
       "schedule": "0 17 * * 3"
     },
     {
-      "path": "/api/cron/tasks-sweep",
-      "schedule": "*/15 * * * *"
-    },
-    {
-      "path": "/api/cron/tasks-digest",
-      "schedule": "0 16 * * *"
-    },
-    {
       "path": "/api/cron/sync-discord-roles",
       "schedule": "*/5 * * * *"
     }
